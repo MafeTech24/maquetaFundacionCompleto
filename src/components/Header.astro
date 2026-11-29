@@ -27,7 +27,14 @@ const navLinks = [
   { href: '/planes-de-tratamiento', label: 'Planes' },
   { href: '/familias', label: 'Familias' },
   { href: '/formacion', label: 'Formación' },
-  { href: '/recursos', label: 'Recursos' },
+  {
+    href: '/recursos',
+    label: 'Recursos',
+    children: [
+      { href: '/recursos', label: 'Artículos' },
+      { href: '/preguntas-frecuentes', label: 'Preguntas frecuentes' },
+    ],
+  },
   { href: '/contacto', label: 'Contacto' },
 ];
 
@@ -174,7 +181,7 @@ const currentPath = Astro.url.pathname;
       {navLinks.map((link) => (
         link.children ? (
           <div>
-            <div class="px-3 py-2 text-xs font-bold uppercase tracking-wider" style="color: var(--primary);">{link.label}</div>
+            <a href={link.href} class="block px-3 py-2 text-xs font-bold uppercase tracking-wider" style="color: var(--primary);">{link.label}</a>
             {link.children.map((child) => (
               <a
                 href={child.href}

@@ -1,0 +1,289 @@
+---
+// Orientador.astro — "¿Buscás ayuda?": guía en dos preguntas (para quién es + dónde está)
+// y muestra los pasos concretos para empezar en la fundación, con un WhatsApp ya redactado.
+// Todo el contenido de los recorridos está en RUTAS (abajo): para cambiar un texto, se cambia ahí.
+import Icon from './Icon.astro';
+
+const WHATSAPP = '5493516716580';
+
+type Ruta = {
+  titulo: string;
+  pasos: string[];
+  mensaje: string; // texto que llega pre-escrito al WhatsApp de la fundación
+  enlaces: { href: string; label: string }[];
+};
+
+const RUTAS: Record<string, Ruta> = {
+  'yo-capital': {
+    titulo: 'Así podés empezar',
+    pasos: [
+      'Escribinos por WhatsApp. Te respondemos de lunes a viernes y coordinamos el primer encuentro.',
+      'Hacés la admisión en la fundación (27 de Abril 616, Córdoba Capital): tres entrevistas con psicología y psiquiatría para entender tu situación.',
+      'Con esa evaluación, definimos juntos el tratamiento que mejor se adapta a vos. Podés hacerlo con tu obra social o de forma particular.',
+    ],
+    mensaje: 'Hola, quiero empezar un tratamiento para mí. Estoy en Córdoba Capital.',
+    enlaces: [
+      { href: '/programas/admision', label: 'Cómo es la admisión' },
+      { href: '/planes-de-tratamiento', label: 'Ver los planes de tratamiento' },
+    ],
+  },
+  'yo-interior': {
+    titulo: 'Aunque vivas lejos, podemos orientarte',
+    pasos: [
+      'Escribinos por WhatsApp y contanos desde qué localidad nos escribís.',
+      'Te explicamos cómo organizar la admisión en Córdoba Capital (tres entrevistas con psicología y psiquiatría) teniendo en cuenta la distancia.',
+      'Con esa evaluación, vemos juntos qué modalidad de tratamiento es posible y conveniente en tu caso.',
+    ],
+    mensaje: 'Hola, quiero empezar un tratamiento para mí. Vivo en el interior de Córdoba, en la localidad de: ',
+    enlaces: [
+      { href: '/programas/admision', label: 'Cómo es la admisión' },
+      { href: '/programas', label: 'Conocer los programas' },
+    ],
+  },
+  'familiar-capital': {
+    titulo: 'Tu acompañamiento hace la diferencia',
+    pasos: [
+      'Escribinos por WhatsApp. Podés consultar aunque tu ser querido todavía no quiera tratarse.',
+      'Si aún no acepta ayuda, empezás en Orientación Familiar: encuentros quincenales para entender lo que pasa y saber cómo acompañar.',
+      'Si ya está en tratamiento o decide empezar, la familia participa en la Psicoterapia Multifamiliar, que sostiene la recuperación.',
+    ],
+    mensaje: 'Hola, les escribo por una persona cercana con una adicción. Estoy en Córdoba Capital.',
+    enlaces: [
+      { href: '/programas/orientacion-familiar', label: 'Conocer la Orientación Familiar' },
+      { href: '/familias', label: 'Guía para familias' },
+    ],
+  },
+  'familiar-interior': {
+    titulo: 'Tu acompañamiento hace la diferencia',
+    pasos: [
+      'Escribinos por WhatsApp, contanos desde qué localidad nos escribís y qué está pasando. Podés consultar aunque tu ser querido todavía no quiera tratarse.',
+      'Te orientamos sobre cómo participar de la Orientación Familiar (encuentros quincenales en Córdoba Capital) según tu distancia.',
+      'Si tu ser querido decide empezar, te explicamos cómo organizar su admisión y tratamiento.',
+    ],
+    mensaje: 'Hola, les escribo por una persona cercana con una adicción. Vivo en el interior de Córdoba, en la localidad de: ',
+    enlaces: [
+      { href: '/programas/orientacion-familiar', label: 'Conocer la Orientación Familiar' },
+      { href: '/familias', label: 'Guía para familias' },
+    ],
+  },
+};
+
+// Textos del primer cartel, según para quién es la consulta
+const INTRO = {
+  yo: {
+    eyebrow: '¿Querés empezar un',
+    titulo: 'tratamiento?',
+    texto: 'Si el alcohol, las drogas, el juego, las apuestas online u otra conducta se volvió difícil de controlar y te está trayendo problemas, no tenés por qué atravesarlo sin ayuda. Pedir ayuda es el primer paso, y te acompañamos desde ahí.',
+    destacado: 'La consulta es confidencial y no te compromete a nada.',
+  },
+  familiar: {
+    eyebrow: '¿Buscás ayuda para',
+    titulo: 'una persona cercana?',
+    texto: 'Cuando alguien que querés atraviesa una adicción, toda la familia lo siente. Tu participación es clave para su recuperación, y también necesitás un espacio para vos.',
+    destacado: 'Podés consultarnos aunque tu ser querido todavía no quiera tratarse.',
+  },
+};
+
+const wa = (mensaje: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
+---
+
+<!-- Cartel en la página -->
+<section class="pt-10 sm:pt-14 pb-2" aria-labelledby="orientador-titulo">
+  <div class="container-6xl">
+    <div class="rounded-3xl px-6 py-8 sm:px-10 sm:py-10 grid gap-8 lg:grid-cols-[1.3fr_1fr] items-center" style="background: var(--gradient-hero); box-shadow: var(--shadow-soft);">
+      <div>
+        <p class="font-fraunces italic font-medium text-lg sm:text-xl" style="color: oklch(1 0 0 / 0.85);">¿Estás buscando</p>
+        <h2 id="orientador-titulo" class="font-fraunces font-extrabold text-3xl sm:text-4xl text-white leading-tight">
+          ayuda con una adicción?
+        </h2>
+        <p class="mt-3 text-base sm:text-lg italic" style="color: oklch(1 0 0 / 0.75);">
+          Elegí la opción que te represente y te mostramos cómo empezar.
+        </p>
+      </div>
+      <div class="flex flex-col gap-3">
+        <button type="button" class="orientador-opcion" data-para="yo">
+          <Icon name="User" class="w-6 h-6 shrink-0" />
+          <span class="italic">Busco tratamiento <strong class="not-italic">para mí</strong></span>
+        </button>
+        <button type="button" class="orientador-opcion" data-para="familiar">
+          <Icon name="Users" class="w-6 h-6 shrink-0" />
+          <span class="italic">Es por una <strong class="not-italic">persona cercana</strong></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Cartel emergente -->
+<dialog id="orientador" class="orientador-dialog" aria-labelledby="orientador-dialog-titulo">
+  <div class="rounded-3xl overflow-hidden" style="background: var(--card); box-shadow: var(--shadow-card);">
+
+    <!-- Encabezado -->
+    <div class="relative px-6 py-5 pr-14" style="background: var(--gradient-hero);">
+      <p class="font-fraunces italic font-medium text-sm" style="color: oklch(1 0 0 / 0.85);" data-campo="eyebrow"></p>
+      <p id="orientador-dialog-titulo" class="font-fraunces font-extrabold text-2xl text-white leading-tight" data-campo="titulo"></p>
+      <button type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-white hover:bg-white/10" data-cerrar aria-label="Cerrar">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+    </div>
+
+    <!-- Paso 1: mensaje + ¿dónde estás? -->
+    <div data-paso="1">
+      <div class="px-6 py-5 space-y-3 text-[0.95rem] leading-relaxed" style="color: var(--foreground);">
+        <p data-campo="texto"></p>
+        <p class="font-semibold italic" style="color: var(--primary);" data-campo="destacado"></p>
+      </div>
+      <div class="px-6 py-5" style="background: color-mix(in oklch, var(--primary) 8%, var(--card)); border-top: 1px solid var(--border);">
+        <p class="text-center text-sm font-semibold italic mb-3" style="color: var(--foreground);">¿Dónde vivís?</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" class="orientador-lugar" data-lugar="capital">
+            <Icon name="MapPin" class="w-5 h-5 shrink-0" />
+            <span class="italic">En <strong class="not-italic">Córdoba Capital</strong></span>
+          </button>
+          <button type="button" class="orientador-lugar" data-lugar="interior">
+            <Icon name="MapPin" class="w-5 h-5 shrink-0" />
+            <span class="italic">En el <strong class="not-italic">interior de Córdoba</strong></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Paso 2: qué hacer (uno por recorrido) -->
+    {Object.entries(RUTAS).map(([clave, ruta]) => (
+      <div data-paso="2" data-ruta={clave} hidden>
+        <div class="px-6 py-5" style="color: var(--foreground);">
+          <p class="font-sora font-bold text-lg mb-4">{ruta.titulo}</p>
+          <ol class="space-y-3">
+            {ruta.pasos.map((paso, i) => (
+              <li class="flex gap-3 text-[0.95rem] leading-relaxed">
+                <span class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold text-white" style="background: var(--primary);">{i + 1}</span>
+                <span>{paso}</span>
+              </li>
+            ))}
+          </ol>
+          <div class="flex flex-wrap gap-x-5 gap-y-2 mt-4">
+            {ruta.enlaces.map((e) => (
+              <a href={e.href} class="text-sm font-semibold underline underline-offset-4" style="color: var(--primary);">{e.label}</a>
+            ))}
+          </div>
+        </div>
+        <div class="px-6 py-5 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between" style="background: color-mix(in oklch, var(--primary) 8%, var(--card)); border-top: 1px solid var(--border);">
+          <button type="button" class="text-sm font-semibold order-2 sm:order-1" style="color: var(--muted-fg);" data-volver>← Volver</button>
+          <a href={wa(ruta.mensaje)} target="_blank" rel="noopener" class="btn-primary justify-center order-1 sm:order-2">
+            <Icon name="MessageCircle" class="w-5 h-5" />
+            Escribir por WhatsApp
+          </a>
+        </div>
+      </div>
+    ))}
+
+    <!-- Urgencias -->
+    <p class="px-6 py-3 text-xs text-center" style="color: var(--muted-fg); border-top: 1px solid var(--border);">
+      ¿Es una urgencia? Llamá al <a href="tel:141" class="font-bold underline">141</a> (SEDRONAR, gratuito, 24 h) o al <a href="tel:107" class="font-bold underline">107</a>.
+    </p>
+  </div>
+</dialog>
+
+<script is:inline type="application/json" id="orientador-intro" set:html={JSON.stringify(INTRO)} />
+
+<style>
+  .orientador-opcion {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border-radius: 1rem;
+    background: #fff;
+    color: oklch(0.28 0.045 250);
+    font-size: 1rem;
+    text-align: left;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .orientador-opcion :global(svg) {
+    color: oklch(0.56 0.075 190);
+  }
+  .orientador-opcion strong {
+    color: oklch(0.45 0.075 190);
+  }
+  .orientador-opcion:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -12px oklch(0 0 0 / 0.5);
+  }
+  .orientador-lugar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.9rem 1rem;
+    border-radius: 0.9rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+    font-size: 0.95rem;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .orientador-lugar :global(svg),
+  .orientador-lugar strong {
+    color: var(--primary);
+  }
+  .orientador-lugar:hover {
+    border-color: var(--primary);
+  }
+  .orientador-dialog {
+    width: min(36rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    overflow: auto;
+  }
+  .orientador-dialog::backdrop {
+    background: oklch(0.14 0.03 240 / 0.6);
+    backdrop-filter: blur(3px);
+  }
+  .orientador-dialog[open] {
+    animation: orientador-entrar 0.2s ease-out;
+  }
+  @keyframes orientador-entrar {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById('orientador') as HTMLDialogElement | null;
+  const intro = JSON.parse(document.getElementById('orientador-intro')?.textContent ?? '{}');
+  let para = 'yo';
+
+  function mostrarPaso(paso: '1' | '2', ruta?: string) {
+    dialog?.querySelectorAll<HTMLElement>('[data-paso]').forEach((el) => {
+      el.hidden = paso === '1' ? el.dataset.paso !== '1' : el.dataset.ruta !== ruta;
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.orientador-opcion').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      para = btn.dataset.para ?? 'yo';
+      const textos = intro[para];
+      dialog?.querySelectorAll<HTMLElement>('[data-campo]').forEach((el) => {
+        el.textContent = textos?.[el.dataset.campo as string] ?? '';
+      });
+      mostrarPaso('1');
+      dialog?.showModal();
+    });
+  });
+
+  dialog?.querySelectorAll<HTMLButtonElement>('.orientador-lugar').forEach((btn) => {
+    btn.addEventListener('click', () => mostrarPaso('2', `${para}-${btn.dataset.lugar}`));
+  });
+
+  dialog?.querySelectorAll('[data-volver]').forEach((b) => b.addEventListener('click', () => mostrarPaso('1')));
+  dialog?.querySelectorAll('[data-cerrar]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+
+  // Cerrar tocando fuera del cartel
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+</script>
