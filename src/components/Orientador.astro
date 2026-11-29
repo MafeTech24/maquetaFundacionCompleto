@@ -47,7 +47,7 @@ const RUTAS: Record<string, Ruta> = {
       'Si aún no acepta ayuda, empezás en Orientación Familiar: encuentros quincenales para entender lo que pasa y saber cómo acompañar.',
       'Si ya está en tratamiento o decide empezar, la familia participa en la Psicoterapia Multifamiliar, que sostiene la recuperación.',
     ],
-    mensaje: 'Hola, les escribo por una persona cercana con una adicción. Estoy en Córdoba Capital.',
+    mensaje: 'Hola, les escribo por un familiar o persona cercana con una adicción. Estoy en Córdoba Capital.',
     enlaces: [
       { href: '/programas/orientacion-familiar', label: 'Conocer la Orientación Familiar' },
       { href: '/familias', label: 'Guía para familias' },
@@ -60,7 +60,7 @@ const RUTAS: Record<string, Ruta> = {
       'Te orientamos sobre cómo participar de la Orientación Familiar (encuentros quincenales en Córdoba Capital) según tu distancia.',
       'Si tu ser querido decide empezar, te explicamos cómo organizar su admisión y tratamiento.',
     ],
-    mensaje: 'Hola, les escribo por una persona cercana con una adicción. Vivo en el interior de Córdoba, en la localidad de: ',
+    mensaje: 'Hola, les escribo por un familiar o persona cercana con una adicción. Vivo en el interior de Córdoba, en la localidad de: ',
     enlaces: [
       { href: '/programas/orientacion-familiar', label: 'Conocer la Orientación Familiar' },
       { href: '/familias', label: 'Guía para familias' },
@@ -107,7 +107,7 @@ const wa = (mensaje: string) => `https://wa.me/${WHATSAPP}?text=${encodeURICompo
         </button>
         <button type="button" class="orientador-opcion" data-para="familiar">
           <Icon name="Users" class="w-6 h-6 shrink-0" />
-          <span class="italic">Es por una <strong class="not-italic">persona cercana</strong></span>
+          <span class="italic">Es para un <strong class="not-italic">familiar o persona cercana</strong></span>
         </button>
       </div>
     </div>
