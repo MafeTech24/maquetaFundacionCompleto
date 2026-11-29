@@ -1,15 +1,56 @@
 ---
-// /preguntas-frecuentes — FAQ con búsqueda y categorías
+// /preguntas-frecuentes — FAQ con búsqueda (sin importar tildes), filtro por tema y enlaces directos a cada pregunta
 import PageLayout from '../layouts/PageLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import CTASection from '../components/CTASection.astro';
-import { faqSchema } from '../lib/seo';
+import Icon from '../components/Icon.astro';
+import { faqSchema, slugify } from '../lib/seo';
 
-const faqGroups = [
+type Faq = { q: string; a: string; link?: { href: string; label: string } };
+type Grupo = { id: string; category: string; icon: string; faqs: Faq[] };
+
+const faqGroups: Grupo[] = [
   {
-    category: 'Tratamiento',
-    icon: '🏥',
+    id: 'primeros-pasos',
+    category: 'Primeros pasos',
+    icon: 'DoorOpen',
     faqs: [
+      {
+        q: '¿Cómo empiezo un tratamiento?',
+        a: 'El primer paso es escribirnos por WhatsApp al +54 9 351 671-6580 o completar el formulario de contacto. Desde ahí coordinamos la admisión: tres entrevistas de evaluación psicológica y psiquiátrica. Con esa información, el equipo propone junto con la persona y su familia el plan de tratamiento más adecuado.',
+        link: { href: '/contacto', label: 'Ir al contacto' },
+      },
+      {
+        q: '¿Qué es la admisión?',
+        a: 'Es la etapa de evaluación con la que comienza cualquier tratamiento. Consiste en tres entrevistas psicológicas y psiquiátricas que permiten elaborar un diagnóstico presuntivo y definir qué modalidad de tratamiento es la más adecuada para cada caso.',
+        link: { href: '/programas/admision', label: 'Conocé la admisión' },
+      },
+      {
+        q: '¿Dónde están y qué días atienden?',
+        a: 'Estamos en 27 de Abril 616, Córdoba Capital. Atendemos de lunes a viernes. Los horarios de cada espacio se coordinan con el equipo al momento de la consulta.',
+        link: { href: '/contacto', label: 'Ver ubicación y contacto' },
+      },
+      {
+        q: '¿Qué hago si es una urgencia?',
+        a: 'La fundación no es un servicio de emergencias. Ante una crisis, llamá al 141 (SEDRONAR, línea gratuita las 24 horas) o al 107 (emergencias médicas). Una vez superada la urgencia, podés contactarnos para empezar un tratamiento.',
+      },
+    ],
+  },
+  {
+    id: 'tratamiento',
+    category: 'Tratamiento',
+    icon: 'Activity',
+    faqs: [
+      {
+        q: '¿Qué tipos de tratamiento ofrecen?',
+        a: 'La fundación trabaja con seis modalidades: Admisión, Abordaje psiquiátrico y psicofarmacológico, Hospital de Día, Tratamiento Ambulatorio, Orientación Familiar y Psicoterapia Multifamiliar. Se combinan en distintos planes según la situación de cada persona.',
+        link: { href: '/programas', label: 'Ver todos los programas' },
+      },
+      {
+        q: '¿Qué diferencia hay entre Hospital de Día y Tratamiento Ambulatorio?',
+        a: 'El Hospital de Día es una jornada completa de 8 horas diarias durante unos 6 meses, con capacitación práctica, deporte y psicoterapia, y la persona vuelve a su casa cada noche. El Tratamiento Ambulatorio es menos intensivo: tres espacios semanales (psicoterapia grupal, individual/familiar y multifamiliar) durante 3 a 6 meses, mientras la persona sigue con su vida cotidiana.',
+        link: { href: '/planes-de-tratamiento', label: 'Ver los planes de tratamiento' },
+      },
       {
         q: '¿Cuánto dura un tratamiento?',
         a: 'Depende de la modalidad. El Hospital de Día dura aproximadamente 6 meses; el Tratamiento Ambulatorio, de 3 a 6 meses. El Plan A (que combina Hospital de Día y Ambulatorio) dura entre 9 y 12 meses; el Plan B es de aproximadamente 6 meses. La duración final siempre se define y ajusta en base al proceso de cada persona.',
@@ -19,6 +60,15 @@ const faqGroups = [
         a: 'La modalidad se define de manera conjunta entre el equipo y la persona (y su familia) durante el proceso de admisión. Se evalúan el nivel de compromiso del consumo, el contexto familiar, la inserción social y otros factores. En algunos casos la indicación es clara; en otros, hay margen para las preferencias personales.',
       },
       {
+        q: '¿El tratamiento incluye medicación?',
+        a: 'Cuando el caso lo requiere. El área médica de la fundación (psiquiatría y clínica médica) evalúa si hace falta medicación, por ejemplo para acompañar los estados de abstinencia al comienzo de la recuperación o para tratar una patología dual, y hace el seguimiento durante todo el proceso.',
+        link: { href: '/programas/abordaje-psiquiatrico', label: 'Conocé el abordaje psiquiátrico' },
+      },
+      {
+        q: '¿Atienden también trastornos duales?',
+        a: 'Sí. La fundación tiene experiencia específica en el abordaje de pacientes duales: personas con consumo problemático y un trastorno de personalidad, cuadro psicótico o discapacidad intelectual subyacente. El tratamiento integra ambas dimensiones.',
+      },
+      {
         q: '¿Qué pasa si recaigo durante el tratamiento?',
         a: 'La recaída es parte posible de cualquier proceso de recuperación, no es un fracaso. Si ocurre, el equipo la trabaja clínicamente: se evalúa qué pasó, qué factores contribuyeron y qué ajustes son necesarios en el plan. En algunos casos implica retomar una etapa anterior; en otros, intensificar el acompañamiento.',
       },
@@ -26,19 +76,17 @@ const faqGroups = [
         q: '¿La fundación atiende a personas judicializadas?',
         a: 'Sí. La fundación atiende casos derivados por el Superior Tribunal de Justicia de la Provincia de Córdoba. Los protocolos y la confidencialidad se manejan según las condiciones de cada disposición judicial.',
       },
-      {
-        q: '¿Atienden también trastornos duales?',
-        a: 'Sí. La fundación tiene experiencia específica en el abordaje de pacientes duales: personas con consumo problemático y un trastorno de personalidad, cuadro psicótico o discapacidad intelectual subyacente. El tratamiento integra ambas dimensiones.',
-      },
     ],
   },
   {
+    id: 'familias',
     category: 'Familias',
-    icon: '👨‍👩‍👧',
+    icon: 'Users',
     faqs: [
       {
         q: '¿Puedo pedir orientación si mi familiar no quiere tratarse?',
         a: 'Absolutamente. El programa de Orientación Familiar existe exactamente para eso: para que la familia pueda comenzar su proceso sin que el ser querido participe todavía. La primera consulta es confidencial y no implica ningún compromiso.',
+        link: { href: '/programas/orientacion-familiar', label: 'Conocé la Orientación Familiar' },
       },
       {
         q: '¿Qué puedo hacer mientras espero que mi familiar acepte tratamiento?',
@@ -48,11 +96,17 @@ const faqGroups = [
         q: '¿La familia participa en el tratamiento del paciente?',
         a: 'Sí, especialmente a través de la Psicoterapia Multifamiliar. La familia no es solo contexto: es parte activa del proceso de recuperación. El grado de participación se define en la evaluación y puede variar según la modalidad.',
       },
+      {
+        q: '¿Qué es la Psicoterapia Multifamiliar?',
+        a: 'Es un espacio grupal donde participan varias familias junto con el equipo. A lo largo de un mínimo de 12 módulos, los familiares repiensan el vínculo con la persona en tratamiento y construyen una alianza terapéutica que sostiene la recuperación.',
+        link: { href: '/programas/psicoterapia-multifamiliar', label: 'Conocé la Psicoterapia Multifamiliar' },
+      },
     ],
   },
   {
-    category: 'Costos y Obras Sociales',
-    icon: '💳',
+    id: 'costos',
+    category: 'Costos y obras sociales',
+    icon: 'FileText',
     faqs: [
       {
         q: '¿Las obras sociales cubren el tratamiento?',
@@ -69,8 +123,9 @@ const faqGroups = [
     ],
   },
   {
+    id: 'confidencialidad',
     category: 'Confidencialidad',
-    icon: '🔒',
+    icon: 'Lock',
     faqs: [
       {
         q: '¿La consulta es confidencial?',
@@ -92,6 +147,11 @@ const faqGroups = [
   },
 ];
 
+const total = faqGroups.reduce((n, g) => n + g.faqs.length, 0);
+
+// Texto sin tildes ni mayúsculas, para que "recaida" encuentre "recaída"
+const normalizar = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
 // Datos estructurados FAQPage: ayudan a que Google y los asistentes de IA citen estas respuestas
 const schema = faqSchema(faqGroups.flatMap((g) => g.faqs));
 ---
@@ -99,58 +159,83 @@ const schema = faqSchema(faqGroups.flatMap((g) => g.faqs));
 <PageLayout
   title="Preguntas frecuentes sobre tratamiento"
   schema={schema}
-  description="Respuestas a las preguntas más comunes sobre el tratamiento, las familias, los costos y la confidencialidad en la Fundación Por Un Mundo Mejor."
+  description="Cómo empezar, cuánto dura el tratamiento, qué cubren las obras sociales, cómo participa la familia y cómo se cuida la confidencialidad en la Fundación Por Un Mundo Mejor, Córdoba."
 >
   <div class="relative overflow-hidden py-20" style="background: var(--gradient-hero);">
     <div class="container-6xl relative z-10">
       <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Preguntas Frecuentes' }]} />
       <h1 class="font-fraunces font-black text-4xl sm:text-5xl text-white mb-4">Preguntas Frecuentes</h1>
-      <p class="text-[oklch(1_0_0_/_0.72)] text-lg max-w-2xl">Encontrá respuestas a las dudas más comunes sobre nuestros programas, costos y confidencialidad.</p>
+      <p class="text-[oklch(1_0_0_/_0.72)] text-lg max-w-2xl">Respuestas claras a las dudas más comunes: cómo empezar, cómo es el tratamiento, el rol de la familia, los costos y la confidencialidad.</p>
     </div>
   </div>
 
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
 
     <!-- Búsqueda -->
-    <div class="mb-10">
+    <div class="mb-5">
+      <label for="faq-search" class="sr-only">Buscar en las preguntas frecuentes</label>
       <div class="relative">
-        <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
         <input
-          type="text"
+          type="search"
           id="faq-search"
-          placeholder="Buscar en las preguntas frecuentes..."
+          autocomplete="off"
+          placeholder="Escribí tu duda, por ejemplo: obra social, recaída, familia…"
           class="w-full pl-12 pr-4 py-3.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all"
         />
       </div>
     </div>
 
+    <!-- Filtro por tema -->
+    <div class="flex flex-wrap gap-2 mb-4" role="group" aria-label="Filtrar por tema">
+      <button type="button" class="faq-chip is-active" data-filter="todas" aria-pressed="true">Todas</button>
+      {faqGroups.map((g) => (
+        <button type="button" class="faq-chip" data-filter={g.id} aria-pressed="false">
+          <Icon name={g.icon} class="w-4 h-4" />
+          {g.category}
+        </button>
+      ))}
+    </div>
+
+    <p id="faq-count" class="text-xs text-gray-500 dark:text-gray-400 mb-10" aria-live="polite">{total} preguntas</p>
+
     <!-- FAQ por categoría -->
     <div id="faq-container" class="space-y-12">
       {faqGroups.map((group) => (
-        <section data-category={group.category}>
+        <section data-group={group.id} aria-labelledby={`cat-${group.id}`}>
           <div class="flex items-center gap-3 mb-6">
-            <span class="text-2xl">{group.icon}</span>
-            <h2 class="font-sora font-bold text-xl text-gray-900 dark:text-white">{group.category}</h2>
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background: color-mix(in oklch, var(--primary) 12%, var(--background)); color: var(--primary);">
+              <Icon name={group.icon} class="w-5 h-5" />
+            </span>
+            <h2 id={`cat-${group.id}`} class="font-sora font-bold text-xl text-gray-900 dark:text-white">{group.category}</h2>
           </div>
           <div class="space-y-3">
             {group.faqs.map((faq) => (
               <details
-                class="group border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden bg-white dark:bg-gray-900 hover:border-brand-300 dark:hover:border-brand-700 transition-colors duration-200 faq-item"
-                data-question={faq.q.toLowerCase()}
-                data-answer={faq.a.toLowerCase()}
+                id={slugify(faq.q)}
+                class="group scroll-mt-28 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden bg-white dark:bg-gray-900 hover:border-brand-300 dark:hover:border-brand-700 transition-colors duration-200 faq-item"
+                data-text={normalizar(`${faq.q} ${faq.a}`)}
               >
-                <summary class="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer list-none select-none font-semibold text-gray-800 dark:text-gray-100 text-sm">
-                  <span>{faq.q}</span>
-                  <span class="flex-shrink-0 w-7 h-7 rounded-full bg-brand-50 dark:bg-brand-950 flex items-center justify-center text-brand-600 dark:text-brand-400 group-open:bg-brand-600 dark:group-open:bg-brand-600 group-open:text-white transition-all duration-200">
+                <summary class="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer list-none select-none font-semibold text-gray-800 dark:text-gray-100 text-sm sm:text-base">
+                  <h3 class="font-semibold">{faq.q}</h3>
+                  <span class="flex-shrink-0 w-7 h-7 rounded-full bg-brand-50 dark:bg-brand-950 flex items-center justify-center text-brand-600 dark:text-brand-400 group-open:bg-brand-600 dark:group-open:bg-brand-600 group-open:text-white transition-all duration-200" aria-hidden="true">
                     <svg class="w-4 h-4 transition-transform duration-300 group-open:rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                     </svg>
                   </span>
                 </summary>
-                <div class="px-5 pb-5 pt-1 text-sm text-gray-600 dark:text-gray-300 leading-relaxed border-t border-gray-100 dark:border-gray-800">
-                  {faq.a}
+                <div class="px-5 pb-5 pt-3 text-sm sm:text-[0.95rem] text-gray-600 dark:text-gray-300 leading-relaxed border-t border-gray-100 dark:border-gray-800">
+                  <p>{faq.a}</p>
+                  {faq.link && (
+                    <a href={faq.link.href} class="inline-flex items-center gap-1.5 mt-3 font-semibold text-sm" style="color: var(--primary);">
+                      {faq.link.label}
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                      </svg>
+                    </a>
+                  )}
                 </div>
               </details>
             ))}
@@ -161,9 +246,15 @@ const schema = faqSchema(faqGroups.flatMap((g) => g.faqs));
 
     <!-- No encontró -->
     <div id="no-results" class="hidden text-center py-12">
-      <span class="text-4xl mb-3 block">🔍</span>
-      <p class="text-gray-500 dark:text-gray-400">No se encontraron resultados para tu búsqueda.</p>
-      <p class="text-sm text-gray-400 dark:text-gray-500 mt-2">Probá con otras palabras o <a href="/contacto" class="text-brand-600 dark:text-brand-400 hover:underline">contactanos directamente</a>.</p>
+      <span class="w-12 h-12 mx-auto mb-3 rounded-full flex items-center justify-center text-gray-400 bg-gray-100 dark:bg-gray-800">
+        <Icon name="HelpCircle" class="w-6 h-6" />
+      </span>
+      <p class="text-gray-600 dark:text-gray-300 font-medium">No encontramos una respuesta para eso.</p>
+      <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">
+        Probá con otras palabras o
+        <a href="https://wa.me/5493516716580?text=Hola%2C%20tengo%20una%20consulta" class="text-brand-600 dark:text-brand-400 font-semibold hover:underline">escribinos por WhatsApp</a>
+        y te respondemos.
+      </p>
     </div>
 
     <div class="mt-16">
@@ -180,29 +271,87 @@ const schema = faqSchema(faqGroups.flatMap((g) => g.faqs));
   </div>
 </PageLayout>
 
+<style>
+  .faq-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    border: 1px solid color-mix(in oklch, var(--primary) 25%, transparent);
+    color: var(--primary);
+    background: transparent;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .faq-chip:hover {
+    background: color-mix(in oklch, var(--primary) 8%, transparent);
+  }
+  .faq-chip.is-active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  details summary::-webkit-details-marker {
+    display: none;
+  }
+</style>
+
 <script>
-  const searchInput = document.getElementById('faq-search') as HTMLInputElement;
-  const faqItems = document.querySelectorAll('.faq-item') as NodeListOf<HTMLElement>;
-  const sections = document.querySelectorAll('#faq-container section') as NodeListOf<HTMLElement>;
+  const searchInput = document.getElementById('faq-search') as HTMLInputElement | null;
+  const chips = document.querySelectorAll<HTMLButtonElement>('.faq-chip');
+  const sections = document.querySelectorAll<HTMLElement>('#faq-container section');
   const noResults = document.getElementById('no-results');
+  const count = document.getElementById('faq-count');
 
-  searchInput?.addEventListener('input', () => {
-    const query = searchInput.value.toLowerCase().trim();
-    let anyVisible = false;
+  let filtro = 'todas';
+  const normalizar = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
-    faqItems.forEach((item) => {
-      const q = item.dataset.question || '';
-      const a = item.dataset.answer || '';
-      const matches = !query || q.includes(query) || a.includes(query);
-      item.style.display = matches ? '' : 'none';
-      if (matches) anyVisible = true;
-    });
+  function aplicar() {
+    const palabras = normalizar(searchInput?.value ?? '').split(/\s+/).filter(Boolean);
+    let visibles = 0;
 
     sections.forEach((section) => {
-      const visibleItems = section.querySelectorAll('.faq-item:not([style*="none"])');
-      (section as HTMLElement).style.display = visibleItems.length > 0 ? '' : 'none';
+      const enTema = filtro === 'todas' || section.dataset.group === filtro;
+      let enSeccion = 0;
+      section.querySelectorAll<HTMLElement>('.faq-item').forEach((item) => {
+        const texto = item.dataset.text ?? '';
+        const coincide = enTema && palabras.every((p) => texto.includes(p));
+        item.hidden = !coincide;
+        if (coincide) enSeccion++;
+      });
+      section.hidden = enSeccion === 0;
+      visibles += enSeccion;
     });
 
-    if (noResults) noResults.style.display = anyVisible ? 'none' : '';
+    noResults?.classList.toggle('hidden', visibles > 0);
+    if (count) count.textContent = visibles === 1 ? '1 pregunta' : `${visibles} preguntas`;
+  }
+
+  searchInput?.addEventListener('input', aplicar);
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      filtro = chip.dataset.filter ?? 'todas';
+      chips.forEach((c) => {
+        const activo = c === chip;
+        c.classList.toggle('is-active', activo);
+        c.setAttribute('aria-pressed', String(activo));
+      });
+      aplicar();
+    });
   });
+
+  // Si alguien llega con un enlace directo a una pregunta (#...), se abre sola
+  function abrirDesdeEnlace() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const destino = id ? document.getElementById(id) : null;
+    if (destino instanceof HTMLDetailsElement) {
+      destino.open = true;
+      destino.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+  abrirDesdeEnlace();
+  window.addEventListener('hashchange', abrirDesdeEnlace);
 </script>
