@@ -6,6 +6,7 @@ import CTASection from '../components/CTASection.astro';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { ORG_ID, SITE_URL, personId } from '../lib/seo';
+import fotoGrupal from '../assets/equipo/fotoGrupal.jpg';
 
 // Fotos del equipo: se cargan automáticamente desde src/assets/equipo/
 // El archivo tiene que llamarse como el nombre de la persona, en minúsculas,
@@ -148,14 +149,20 @@ const schema = {
 
 
   <div class="container-6xl py-16 space-y-16">
-
+    <!-- Foto grupal del equipo -->
+    <figure class="rounded-3xl overflow-hidden" style="box-shadow: var(--shadow-soft);">
+      <Image
+        src={fotoGrupal}
+        alt="Equipo de la Fundación Por Un Mundo Mejor frente a la Comunidad Terapéutica Santa María"
+        width={1024}
+        class="w-full h-auto object-cover"
+        loading="eager"
+      />
+    </figure>
     <!-- Intro -->
-    <div class="rounded-3xl p-7 max-w-3xl" style="background: color-mix(in oklch, var(--primary) 8%, var(--background)); border: 1px solid color-mix(in oklch, var(--primary) 20%, transparent);">
-      <p class="leading-relaxed" style="color: var(--foreground);">
+    <div class="rounded-3xl p-7 max-w-3xl mx-auto" style="background: color-mix(in oklch, var(--primary) 8%, var(--background)); border: 1px solid color-mix(in oklch, var(--primary) 20%, transparent);">
+      <p class="leading-relaxed text-center" style="color: var(--foreground);">
         El equipo de la Fundación Por Un Mundo Mejor trabaja desde un enfoque interdisciplinario: cada área aporta su mirada específica, pero todas convergen en un objetivo común. Los operadores terapéuticos son los referentes más cercanos del día a día; los profesionales clínicos orientan el proceso terapéutico; los talleristas abren los espacios de expresión y oficio.
-      </p>
-      <p class="text-xs mt-4" style="color: var(--muted-fg);">
-        * Las fotos del equipo serán actualizadas próximamente. Las imágenes actuales son avatares con iniciales.
       </p>
     </div>
 
